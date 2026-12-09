@@ -10,7 +10,7 @@ I built this project to explore what happens when you take the classical Log-Str
 
 I have always been fascinated by how human memory works, especially how effortlessly our brains let trivial daily details fade away while keeping concepts we revisit frequently crystal clear! 
 
-In contrast, traditional storage engines treat all stored bytes identically: cache eviction and data cleanup typically follow blunt heuristics like Least Recently Used (LRU) or Least Frequently Used (LFU). While those policies work well for uniform workloads, they fall short in modern applications like AI context storage and agentic scratchpads. In those systems, hundreds of intermediate facts are written once and never read again, while a handful of critical instructions are repeatedly queried. That got me wondering: what if a storage engine handled data retention more like a natural memory system?
+In contrast, traditional storage engines treat all stored bytes identically: cache eviction and data cleanup typically follow blunt heuristics like Least Recently Used (LRU) or Least Frequently Used (LFU). While those policies work well for uniform workloads, they fall short in modern applications like AI context storage. In those systems, hundreds of intermediate facts are written once and never read again, while a handful of critical instructions are repeatedly queried. That got me wondering: what if a storage engine handled data retention more like a natural memory system?
 
 I drew inspiration from Hermann Ebbinghaus's empirical model of human memory decay. In his model, the retention strength of information decreases exponentially over time according to:
 
@@ -19,7 +19,7 @@ $$R = e^{-t / S}$$
 Where:
 * R is retention strength (scaled between 0.0 and 1.0).
 * t is the time elapsed since the record was last accessed.
-* S is the stability of the record, which increases with every retrieval event (rehearsal).
+* S is the stability of the record, which increases with every read (rehearsal).
 
 Instead of relying on TTLs (Time-To-Live) or LRU queues, this engine integrates that exact mathematical curve directly into its storage hierarchy. Every time a record is read, its stability increases. When data is pushed down through the storage tiers, records whose retention score drops below a configurable oblivion threshold are permanently evicted during compaction.
 
